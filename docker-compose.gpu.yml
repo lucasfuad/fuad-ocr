@@ -1,0 +1,36 @@
+# Example single-host deployment (Linux + NVIDIA Container Toolkit). Not production hardening:
+# put a TLS reverse proxy in front of the public listener and keep secrets out of this file.
+# Host networking keeps the example short; the listeners refuse wildcard addresses by design.
+services:
+  vllm:
+    image: vllm/vllm-openai:latest   # pin a digest in real deployments
+    network_mode: host
+    command: ["--model", "/pesos", "--served-model-name", "LightOnOCR-2-1B", "--host", "127.0.0.1", "--port", "8000", "--gpu-memory-utilization", "0.85"]
+    volumes:
+      - ./pesos:/pesos:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  worker:
+    build: { context: ., dockerfile: Dockerfile.worker }
+    network_mode: host
+    env_file: .env.worker
+    volumes:
+      - ./pesos:/pesos:ro
+    depends_on: [vllm]
+    restart: unless-stopped
+
+  gateway:
+    build: { context: ., dockerfile: Dockerfile }
+    network_mode: host
+    env_file: .env
+    read_only: true
+    tmpfs: [/tmp]
+    depends_on: [worker]
+    restart: unless-stopped

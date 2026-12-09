@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Segredos e ambiente
+.env
+.env.*
+!.env.example
+
+# Pesos de modelo e dados de ensaio nunca entram no git
+modelos/
+pesos/
+*.safetensors
+*.gguf
+dados/
+.dados/
+amostras/
+
+# Sistema
+.DS_Store
+
+# Local env files (examples are committed)
+.env.worker
+.hypothesis/
+!.env.worker.example

@@ -1,0 +1,5 @@
+FUAD OCR - PAGINA SINTETICA DO CANARIO
+Esta pagina existe so para conferir a leitura do motor.
+Nenhum texto aqui vem de documento real.
+Numeros de controle: 0123456789
+Frase de controle: o cachorro pula a cerca.

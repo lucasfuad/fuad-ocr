@@ -1,0 +1,49 @@
+[project]
+name = "fuad-ocr"
+version = "0.1.0"
+description = "GPU OCR service: FastAPI gateway in front of a vLLM worker (PDF/images to text with line boxes)."
+license = { file = "LICENSE" }
+authors = [{ name = "Lucas Fuad" }]
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.32",
+    "httpx>=0.28",
+    "pyjwt[crypto]>=2.10",
+    "pypdfium2>=5.14",
+    "prometheus-client>=0.21",
+]
+
+[project.optional-dependencies]
+# Worker adapter image only (Dockerfile.worker): PP-OCR text detector on CPU.
+# The gateway image (`uv sync --no-dev`) does not install this group.
+worker = [
+    "paddleocr>=3.7,<3.8",
+    "paddlepaddle>=3.3.1,<3.4",
+    "pillow>=13.0,<14",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "hypothesis>=6.120",
+    "pyyaml>=6.0",
+    "pillow>=13.0,<14",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fuad_ocr"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "gpu: exige GPU NVIDIA; fica fora da suíte comum (pytest -m \"not gpu\")",
+]
